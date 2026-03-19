@@ -1,0 +1,10 @@
+# Progress & Learnings
+# Appended after each completed task. Read by each new iteration for context.
+
+## Initial Setup (2026-03-19)
+- Created project directory structure
+- Installed React, TypeScript, Vite, Tailwind CSS dependencies
+- Created basic React app with glassmorphism design
+- Configured TypeScript and Vite
+- Set up Tailwind CSS configuration
+- Tauri CLI still installing (long compilation process)
