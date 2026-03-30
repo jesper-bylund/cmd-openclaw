@@ -97,6 +97,24 @@ impl GatewayManager {
         }
     }
 
+    pub fn new_with_url(app_handle: AppHandle, gateway_url: String) -> Self {
+        let status = ConnectionStatus {
+            connected: false,
+            gateway_url: gateway_url.clone(),
+            last_error: None,
+            reconnect_attempts: 0,
+        };
+
+        Self {
+            app_handle,
+            gateway_url,
+            status: Arc::new(Mutex::new(status)),
+            device_key: None,
+            device_token: Arc::new(Mutex::new(None)),
+            tx_shutdown: None,
+        }
+    }
+
     pub async fn start(&mut self) -> Result<()> {
         tracing::info!("Starting gateway connection to {}", self.gateway_url);
         
@@ -240,7 +258,7 @@ impl GatewayManager {
         let url = Url::parse(gateway_url)?;
         
         tracing::info!("Connecting to gateway at {}", gateway_url);
-        let (ws_stream, _) = connect_async(url).await?;
+        let (ws_stream, _) = connect_async(url.as_str()).await?;
         let (mut ws_sender, mut ws_receiver) = ws_stream.split();
 
         // Wait for connect.challenge
