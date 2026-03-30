@@ -22,3 +22,39 @@ export interface ConnectionStatus {
   last_error: string | null;
   reconnect_attempts: number;
 }
+
+export interface ToolCall {
+  id: string;
+  name: string;
+  parameters: Record<string, any>;
+  result?: any;
+  error?: string;
+  status: 'pending' | 'completed' | 'failed';
+}
+
+export interface Message {
+  id: string;
+  role: 'user' | 'assistant' | 'system';
+  content: string;
+  timestamp: string;
+  toolCalls?: ToolCall[];
+  metadata?: Record<string, any>;
+}
+
+export interface ConversationHistory {
+  messages: Message[];
+  hasMore: boolean;
+  totalCount: number;
+}
+
+export interface SendMessageRequest {
+  sessionKey: string;
+  message: string;
+  timeoutSeconds?: number;
+}
+
+export interface SendMessageResponse {
+  messageId: string;
+  success: boolean;
+  error?: string;
+}

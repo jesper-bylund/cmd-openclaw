@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react'
 import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
-import { SessionList } from './components/SessionList'
+import { SessionList, ConversationView } from './components'
 import OnboardingScreen from './components/OnboardingScreen'
-import type { ConnectionStatus } from './types/session'
+import type { ConnectionStatus, Session } from './types/session'
+
+type AppView = 'sessions' | 'conversation';
 
 function App() {
   const [isFirstLaunch, setIsFirstLaunch] = useState<boolean | null>(null)
@@ -13,6 +15,8 @@ function App() {
     last_error: null,
     reconnect_attempts: 0,
   })
+  const [currentView, setCurrentView] = useState<AppView>('sessions')
+  const [selectedSession, setSelectedSession] = useState<Session | null>(null)
 
   // Check for first launch
   useEffect(() => {
@@ -24,11 +28,18 @@ function App() {
       })
   }, [])
 
-  // Handle escape key to hide window
+  // Handle escape key for navigation and window hiding
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        invoke('hide_window').catch(console.error)
+        if (currentView === 'conversation') {
+          // Go back to session list
+          setCurrentView('sessions')
+          setSelectedSession(null)
+        } else {
+          // Hide window
+          invoke('hide_window').catch(console.error)
+        }
       }
     }
 
@@ -37,7 +48,7 @@ function App() {
     return () => {
       document.removeEventListener('keydown', handleKeyDown)
     }
-  }, [])
+  }, [currentView])
 
   // Gateway status management (only if not first launch)
   useEffect(() => {
@@ -60,6 +71,16 @@ function App() {
 
   const handleOnboardingComplete = () => {
     setIsFirstLaunch(false)
+  }
+
+  const handleSessionSelect = (session: Session) => {
+    setSelectedSession(session)
+    setCurrentView('conversation')
+  }
+
+  const handleBackToSessions = () => {
+    setCurrentView('sessions')
+    setSelectedSession(null)
   }
 
   // Show loading while checking first launch
@@ -105,8 +126,19 @@ function App() {
       border: '1px solid var(--glass-border)',
       boxShadow: 'var(--glass-shadow)',
     }}>
-      {/* Session list */}
-      <SessionList />
+      {/* Main content area */}
+      <div className="flex-1 overflow-hidden">
+        {currentView === 'sessions' && (
+          <SessionList onSessionSelect={handleSessionSelect} />
+        )}
+        
+        {currentView === 'conversation' && selectedSession && (
+          <ConversationView 
+            session={selectedSession} 
+            onBack={handleBackToSessions} 
+          />
+        )}
+      </div>
 
       {/* Status bar */}
       <div className="px-4 py-2 border-t border-white/10 flex items-center justify-between text-xs text-gray-500">
@@ -119,7 +151,7 @@ function App() {
             </span>
           )}
         </span>
-        <span>⌘J to toggle</span>
+        <span>⌘J to toggle • {currentView === 'conversation' ? 'ESC to go back' : 'ESC to hide'}</span>
       </div>
     </div>
   )

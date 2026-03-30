@@ -8,7 +8,11 @@ interface SessionGroup {
   sessions: Session[];
 }
 
-export function SessionList() {
+interface SessionListProps {
+  onSessionSelect: (session: Session) => void;
+}
+
+export function SessionList({ onSessionSelect }: SessionListProps) {
   const { sessions, loading, error } = useSessions();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -84,9 +88,8 @@ export function SessionList() {
   }, [searchQuery]);
 
   const handleSessionClick = useCallback((session: Session) => {
-    // TODO: Navigate to conversation view
-    console.log('Navigate to session:', session.key);
-  }, []);
+    onSessionSelect(session);
+  }, [onSessionSelect]);
 
   const getSessionIndex = (session: Session): number => {
     return filteredSessions.findIndex(s => s.key === session.key);
