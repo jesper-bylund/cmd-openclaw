@@ -1,7 +1,53 @@
 import { useState, useEffect } from 'react'
+import { invoke } from '@tauri-apps/api/core'
+import { listen } from '@tauri-apps/api/event'
+
+interface ConnectionStatus {
+  connected: boolean
+  gateway_url: string
+  last_error: string | null
+  reconnect_attempts: number
+}
 
 function App() {
-  const [connected, setConnected] = useState(false)
+  const [status, setStatus] = useState<ConnectionStatus>({
+    connected: false,
+    gateway_url: 'ws://127.0.0.1:18789',
+    last_error: null,
+    reconnect_attempts: 0,
+  })
+
+  // Handle escape key to hide window
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        invoke('hide_window').catch(console.error)
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+    
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [])
+
+  // Gateway status management
+  useEffect(() => {
+    // Listen for gateway status updates
+    const unlistenPromise = listen<ConnectionStatus>('gateway-status', (event) => {
+      setStatus(event.payload)
+    })
+
+    // Get initial status
+    invoke<ConnectionStatus>('get_gateway_status')
+      .then(setStatus)
+      .catch(console.error)
+
+    return () => {
+      unlistenPromise.then(unlisten => unlisten())
+    }
+  }, [])
 
   return (
     <div className="h-full flex flex-col" style={{
@@ -42,8 +88,13 @@ function App() {
       {/* Status bar */}
       <div className="px-4 py-2 border-t border-white/10 flex items-center justify-between text-xs text-gray-500">
         <span className="flex items-center gap-1.5">
-          <span className={`w-1.5 h-1.5 rounded-full ${connected ? 'bg-green-500' : 'bg-red-500'}`} />
-          {connected ? 'Connected' : 'Disconnected'}
+          <span className={`w-1.5 h-1.5 rounded-full ${status.connected ? 'bg-green-500' : 'bg-red-500'}`} />
+          {status.connected ? 'Connected' : 'Disconnected'}
+          {status.reconnect_attempts > 0 && (
+            <span className="text-yellow-500">
+              (retrying {status.reconnect_attempts})
+            </span>
+          )}
         </span>
         <span>⌘J to toggle</span>
       </div>

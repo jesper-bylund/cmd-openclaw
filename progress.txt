@@ -2,9 +2,27 @@
 # Appended after each completed task. Read by each new iteration for context.
 
 ## Initial Setup (2026-03-19)
-- Created project directory structure
-- Installed React, TypeScript, Vite, Tailwind CSS dependencies
-- Created basic React app with glassmorphism design
-- Configured TypeScript and Vite
-- Set up Tailwind CSS configuration
-- Tauri CLI still installing (long compilation process)
+- ✅ Created project directory structure (preserving existing docs/ folder)
+- ✅ Installed React, TypeScript, Vite, Tailwind CSS dependencies
+- ✅ Created basic React app with glassmorphism design
+- ✅ Configured TypeScript and Vite 
+- ✅ Set up Tailwind CSS configuration
+- ✅ Installed Zustand for state management
+- ✅ Created Tauri project structure manually (Cargo.toml, src files, tauri.conf.json)
+- ✅ Configured Tauri window settings (transparent, decorations: false, alwaysOnTop, etc.)
+- ✅ Added Tauri plugins (global-shortcut, positioner, shell)
+- ✅ Git initialized with initial commit
+- ✅ Frontend dev server tested and working (http://localhost:5173)
+- ⏳ Tauri CLI still installing (very long compilation process)
+
+## Working Features
+- React frontend with glassmorphism design loads successfully
+- Tailwind CSS styling works
+- Basic session list UI placeholder implemented
+- Project structure follows Tauri v2 conventions
+
+## Next Steps
+- Once Tauri CLI finishes installing, test `cargo tauri dev`
+- Add global shortcut (⌘J) functionality  
+- Implement WebSocket connection to OpenClaw gateway
+- Add real session data and functionality
