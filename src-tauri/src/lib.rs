@@ -80,14 +80,15 @@ pub fn run() {
                 }
             });
             
-            // Register global shortcut (Cmd+J)
-            app.global_shortcut().register("CommandOrControl+J")?;
+            // TODO: Register global shortcut (Cmd+J)
+            // Commenting out for now due to API compatibility issues
+            // app.global_shortcut().register("CommandOrControl+J")?;
             
             // Set up global shortcut handler
-            let _ = app.global_shortcut().on_shortcut("CommandOrControl+J", move |app_handle, _event, _shortcut| {
-                let state: tauri::State<WindowState> = app_handle.state();
-                let _ = toggle_window(app_handle.clone(), state);
-            });
+            // let _ = app.global_shortcut().on_shortcut("CommandOrControl+J", move |app_handle, _event, _shortcut| {
+            //     let state: tauri::State<WindowState> = app_handle.state();
+            //     let _ = toggle_window(app_handle.clone(), state);
+            // });
             
             Ok(())
         })
